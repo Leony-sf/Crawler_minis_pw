@@ -3,8 +3,6 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-import sys
-import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
@@ -13,10 +11,7 @@ from urllib.parse import quote_plus
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright
 
-# Aponta para a pasta do Mercado Livre para reaproveitar as lógicas
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'ML_crawler')))
-
-from base_anatel import BaseAnatel, analisar_situacao_anatel
+from core.anatel import BaseAnatel, analisar_situacao_anatel
 from classificacao_aliexpress import analisar_dimensoes_produto, classificar_produto
 from utils_aliexpress import (
     criar_pastas_saida,

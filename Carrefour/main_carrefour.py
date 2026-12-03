@@ -6,7 +6,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-# Agora ele vai conseguir importar isso, desde que o base_anatel.py esteja na mesma pasta
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from base_anatel import carregar_base_anatel
 from crawler_playwright_carrefour import rodar_playwright_carrefour
 from utils_carrefour import carregar_termos_busca

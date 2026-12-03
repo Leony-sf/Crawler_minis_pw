@@ -5,8 +5,8 @@ from typing import Any
 
 from playwright.sync_api import Page
 
-from base_anatel import normalizar_codigo_anatel
-from utils import normalizar_chave, normalizar_texto
+from core.anatel import normalizar_codigo_anatel
+from core.texto import normalizar_chave, normalizar_texto
 
 
 def _clicar_primeiro_visivel(

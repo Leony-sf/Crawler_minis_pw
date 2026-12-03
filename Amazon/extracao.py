@@ -6,6 +6,9 @@ from typing import Any
 
 from .base_anatel import BaseAnatel, normalizar_codigo_anatel
 from .utils import normalizar_texto
+from core.anatel import normalizar_situacao_requerimento as _normalizar_situacao_requerimento
+from core.anatel import texto_compativel as _texto_compativel
+
 
 @dataclass
 class DadosProduto:
@@ -22,13 +25,6 @@ class DadosProduto:
     numero_modelo: str = ""
     atributos_json: str = ""
     comentarios: list[str] | None = None
-
-def _texto_compativel(anuncio: str, base: str) -> bool:
-    anuncio_norm = normalizar_texto(anuncio)
-    base_norm = normalizar_texto(base)
-    if not anuncio_norm or not base_norm:
-        return False
-    return anuncio_norm == base_norm or anuncio_norm in base_norm or base_norm in anuncio_norm
 
 def _equivalencia_marcas(anuncio: str, base: str) -> bool:
     anuncio_norm = normalizar_texto(anuncio)
@@ -60,18 +56,6 @@ def _equivalencia_nome_comercial(anuncio: str, base: str) -> bool:
         base_norm = base_norm.replace(k, v)
         
     return anuncio_norm == base_norm or anuncio_norm in base_norm or base_norm in anuncio_norm
-
-def _normalizar_situacao_requerimento(valor: Any) -> str:
-    texto = normalizar_texto(valor)
-    if "cancelad" in texto:
-        return "CANCELADA"
-    if "suspens" in texto:
-        return "SUSPENSA"
-    if "emitid" in texto:
-        return "EMITIDA"
-    if not texto:
-        return "NAO_INFORMADA"
-    return "OUTRA"
 
 def _modelo_decisivo_capturado(dados: DadosProduto) -> tuple[str, str]:
     prioridade = [

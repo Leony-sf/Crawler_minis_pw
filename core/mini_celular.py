@@ -1,10 +1,14 @@
+"""Análise de dimensões e classificação de mini celulares (limite 12,0 x 5,5 cm).
+
+Antes ficava em Mercado_livre/classificacao_ml.py (com uma cópia no Temu).
+"""
 from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from utils import normalizar_texto
+from core.texto import normalizar_texto
 
 
 LIMITE_ALTURA_CM = 12.0

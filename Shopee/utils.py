@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-import hashlib
-import json
 import os
 import re
-import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import quote_plus, urlsplit, urlunsplit
 
 import pandas as pd
+
+from core.saida import gerar_id, metadados_captura  # noqa: F401 (reexportados)
+from core.saida import valor_para_parquet as _valor_para_parquet
+from core.texto import normalizar_chave, normalizar_texto  # noqa: F401 (reexportados)
+
 
 VERBOSE = os.getenv("CRAWLER_VERBOSE", "0").strip() == "1"
 
@@ -34,24 +36,10 @@ COMMENT_COLUMNS = [
 def _hora_log() -> str:
     return datetime.now().strftime("%H:%M:%S")
 
-def normalizar_texto(valor: Any) -> str:
-    if valor is None: return ""
-    texto = str(valor).replace("\xa0", " ").strip().lower()
-    texto = unicodedata.normalize("NFKD", texto)
-    texto = "".join(c for c in texto if not unicodedata.combining(c))
-    return re.sub(r"\s+", " ", texto).strip()
-
-def normalizar_chave(valor: Any) -> str:
-    return re.sub(r"[^a-z0-9]+", "", normalizar_texto(valor))
-
 def arquivo_seguro(valor: Any, limite: int = 110) -> str:
     texto = normalizar_texto(valor)
     texto = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", texto)
     return re.sub(r"\s+", "_", texto).strip("._ ")[:limite]
-
-def gerar_id(*valores: Any) -> str:
-    base = "||".join(str(v or "") for v in valores)
-    return hashlib.sha1(base.encode("utf-8", errors="ignore")).hexdigest()[:16]
 
 def log(categoria: str, mensagem: str, nivel: str = "INFO") -> None:
     cat_fmt = str(categoria or "GERAL").upper()[:10].ljust(10)
@@ -123,21 +111,6 @@ def pasta_print_por_status(pasta_saida: Path, status_validacao: str) -> Path:
         pasta = pasta_saida / "prints" / "irregulares"
     pasta.mkdir(parents=True, exist_ok=True)
     return pasta
-
-def metadados_captura(pasta_saida: Path, momento: datetime | None = None) -> dict[str, str]:
-    momento = momento or datetime.now().astimezone()
-    return {
-        "data_hora_captura": momento.strftime("%d/%m/%Y %H:%M:%S"),
-        "data_hora_captura_iso": momento.isoformat(timespec="seconds"),
-        "referencia_captura": f"Produto capturado em {momento.strftime('%d/%m/%Y às %H:%M:%S')}",
-        "pasta_saida_execucao": pasta_saida.name,
-        "caminho_saida_execucao": str(pasta_saida.resolve()),
-    }
-
-def _valor_para_parquet(valor: Any) -> Any:
-    if isinstance(valor, (dict, list, tuple, set)):
-        return json.dumps(valor, ensure_ascii=False, sort_keys=True)
-    return valor
 
 def preparar_dataframe(linhas: list[dict[str, Any]], colunas_base: list[str]) -> pd.DataFrame:
     for linha in linhas:

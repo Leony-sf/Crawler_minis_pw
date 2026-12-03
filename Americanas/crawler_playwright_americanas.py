@@ -8,12 +8,9 @@ from playwright.async_api import async_playwright, BrowserContext, Page, Timeout
 
 from classificacao_americanas import classificar_produto
 from extracao_americanas import coletar_links_resultados, esperar_carregamento, extrair_produto, fechar_popups_basicos
-from utils_americanas import agora_iso, carregar_termos_busca, montar_url_busca, slugify, escrever_resumo_txt, log, secao, bloco
-
-try:
-    from base_anatel import analisar_situacao_anatel
-except ImportError:
-    analisar_situacao_anatel = lambda *args: {}
+from utils_americanas import agora_iso, carregar_termos_busca, montar_url_busca, slugify, escrever_resumo_txt
+from core.logs import bloco, log, secao
+from base_anatel import analisar_situacao_anatel
 
 @dataclass
 class ConfigAmericanas:

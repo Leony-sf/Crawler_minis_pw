@@ -1,13 +1,18 @@
 from __future__ import annotations
 import asyncio
 import hashlib
-import json
 import re
 import unicodedata
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List
+from typing import Any, Iterable, List
 import pandas as pd
+
+from core.saida import (
+    criar_pastas_saida as _criar_pastas_saida,
+    gerar_id,  # noqa: F401 (reexportado)
+    metadados_captura,  # noqa: F401 (reexportado)
+    valor_para_parquet as _valor_para_parquet,
+)
 
 PRODUCT_COLUMNS = [
     "pid", "marketplace_id", "titulo", "link", "codigo_anatel", "marca", "preco",
@@ -35,45 +40,13 @@ def slugify(texto: str, limite: int = 90) -> str:
 def hash_curto(texto: str, tamanho: int = 8) -> str:
     return hashlib.sha1(str(texto or "").encode("utf-8", errors="ignore")).hexdigest()[:tamanho]
 
-def gerar_id(*valores: Any) -> str:
-    base = "||".join(str(valor or "") for valor in valores)
-    return hashlib.sha1(base.encode("utf-8", errors="ignore")).hexdigest()[:16]
-
 def criar_pastas_saida(base: str | Path | None = None) -> Path:
-    raiz = Path(__file__).resolve().parent
-    if base:
-        saida = Path(base).expanduser()
-        if not saida.is_absolute():
-            saida = raiz / saida
-    else:
-        nome_base = datetime.now().strftime("Saidas_aliexpress_%d-%m_%H-%M")
-        saida = raiz / nome_base
-        contador = 2
-        while saida.exists():
-            saida = raiz / f"{nome_base}_{contador:02d}"
-            contador += 1
-    saida = saida.resolve()
-    
-    # Cria ESTRITAMENTE as pastas padrão
-    (saida / "prints" / "irregulares").mkdir(parents=True, exist_ok=True)
-    (saida / "prints" / "suspeitos").mkdir(parents=True, exist_ok=True)
-    (saida / "prints" / "nao_classificados").mkdir(parents=True, exist_ok=True)
-    return saida
-
-def metadados_captura(pasta_saida: Path, momento: datetime | None = None) -> dict[str, str]:
-    momento = momento or datetime.now().astimezone()
-    return {
-        "data_hora_captura": momento.strftime("%d/%m/%Y %H:%M:%S"),
-        "data_hora_captura_iso": momento.isoformat(timespec="seconds"),
-        "referencia_captura": f"Produto capturado em {momento.strftime('%d/%m/%Y às %H:%M:%S')}",
-        "pasta_saida_execucao": pasta_saida.name,
-        "caminho_saida_execucao": str(pasta_saida.resolve()),
-    }
-
-def _valor_para_parquet(valor: Any) -> Any:
-    if isinstance(valor, (dict, list, tuple, set)):
-        return json.dumps(valor, ensure_ascii=False, sort_keys=True)
-    return valor
+    return _criar_pastas_saida(
+        Path(__file__).resolve().parent,
+        base,
+        nome_padrao="Saidas_aliexpress_%d-%m_%H-%M",
+        subpastas_prints=("irregulares", "suspeitos", "nao_classificados"),
+    )
 
 def preparar_dataframe(linhas: list[dict[str, Any]], colunas_base: list[str]) -> pd.DataFrame:
     linhas_validas = [linha for linha in linhas if str(linha.get("pid") or "").strip()]

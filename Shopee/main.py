@@ -3,6 +3,9 @@ import argparse
 import sys
 from pathlib import Path
 
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from base_anatel import carregar_base_anatel
 from crawler_playwright_shopee import rodar_playwright_shopee
 from utils import log, ler_termos_txt # Importamos a função de ler o txt aqui

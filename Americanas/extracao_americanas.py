@@ -1,38 +1,11 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
-import unicodedata
 from typing import Any, Dict, List
 from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
 
-try:
-    from base_anatel import normalizar_codigo_anatel
-except ImportError:
-    def normalizar_codigo_anatel(valor: Any) -> str:
-        texto = str(valor or "").strip()
-        digitos = re.sub(r"\D", "", texto)
-        if not digitos:
-            return ""
-        return digitos.zfill(12) if len(digitos) < 12 else digitos[-12:]
-
-def normalizar_texto(valor: Any) -> str:
-    if valor is None:
-        return ""
-    texto = str(valor).replace("\xa0", " ").strip().lower()
-    texto = unicodedata.normalize("NFKD", texto)
-    texto = "".join(
-        caractere
-        for caractere in texto
-        if not unicodedata.combining(caractere)
-    )
-    return re.sub(r"\s+", " ", texto).strip()
-
-def normalizar_chave(valor: Any) -> str:
-    return re.sub(
-        r"[^a-z0-9]+",
-        "",
-        normalizar_texto(valor),
-    )
+from core.anatel import normalizar_codigo_anatel
+from core.texto import normalizar_chave, normalizar_texto
 
 async def esperar_carregamento(page: Page, timeout_ms: int = 30000) -> None:
     try: 

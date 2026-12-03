@@ -2,8 +2,13 @@
 """Orquestrador principal do crawler Magalu via CLI."""
 
 import argparse
+import sys
 from pathlib import Path
-from base_anatel import BaseAnatel
+
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from base_anatel import carregar_base_anatel
 from crawler_playwright_magalu import ConfigMagalu, run
 
 
@@ -25,8 +30,7 @@ def main():
     if args.base:
         caminho_base = Path(args.base).expanduser().resolve()
         if caminho_base.is_file():
-            # Passa o caminho e o nome da coluna de código do CSV da Anatel
-            base_anatel = BaseAnatel(caminho_base, "Codigo")
+            base_anatel = carregar_base_anatel(caminho_base)
         else:
             print(f"⚠️ Aviso: Arquivo da base Anatel não encontrado em: {caminho_base}")
 

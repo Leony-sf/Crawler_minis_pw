@@ -70,21 +70,3 @@ def criar_pastas_saida(base: str | Path | None = None) -> Path:
 def escrever_resumo_txt(saida: Path, linhas: List[str]) -> None:
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "resumo.txt").write_text("\n".join(linhas), encoding="utf-8")
-
-# --- Funções de Log ---
-
-def secao(titulo: str) -> None:
-    print("\n" + "=" * 72)
-    print(str(titulo).upper())
-    print("=" * 72)
-
-def bloco(titulo: str) -> None:
-    print("\n" + "-" * 72)
-    print(str(titulo).upper())
-    print("-" * 72)
-
-def log(categoria: str, mensagem: str, nivel: str = "INFO") -> None:
-    horario = datetime.now().strftime("%H:%M:%S")
-    categoria_formatada = str(categoria or "geral").upper()[:16].ljust(16)
-    nivel_formatado = str(nivel or "INFO").upper()[:7].ljust(7)
-    print(f"[{horario}] [{nivel_formatado}] {categoria_formatada} {mensagem}")

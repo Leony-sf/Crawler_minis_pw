@@ -15,7 +15,8 @@ from classificacao_magalu import classificar_produto
 from extracao_magalu import coletar_links_resultados, esperar_carregamento, extrair_produto, fechar_popups_basicos
 from utils_magalu import carregar_termos_busca, montar_url_busca, slugify, criar_pastas_saida_magalu
 from base_anatel import BaseAnatel, analisar_situacao_anatel
-from utils import log, secao, bloco, gerar_id, metadados_captura, salvar_parquet_incremental
+from core.logs import bloco, log, secao
+from core.saida import gerar_id, metadados_captura, salvar_parquet_incremental
 
 
 @dataclass

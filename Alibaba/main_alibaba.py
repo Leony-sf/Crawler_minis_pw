@@ -5,6 +5,9 @@ import asyncio
 import sys
 from pathlib import Path
 
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from base_anatel_alibaba import carregar_base_anatel
 from crawler_playwright_alibaba import executar_crawler_alibaba, ConfigAlibaba
 

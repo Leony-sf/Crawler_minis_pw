@@ -1,7 +1,5 @@
 playwright
 playwright-stealth
-selenium
-webdriver-manager
 pandas
 pyarrow
 openpyxl

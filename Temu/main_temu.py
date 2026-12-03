@@ -1,9 +1,12 @@
 from __future__ import annotations
 import argparse
 import sys
+from pathlib import Path
 
-# Importa as funções que criamos nos passos anteriores
-from base_anatel import carregar_base_anatel
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core.anatel import carregar_base_anatel
 from crawler_playwright_temu import rodar_playwright_temu
 
 def construir_parser() -> argparse.ArgumentParser:

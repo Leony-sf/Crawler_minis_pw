@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from base_anatel import carregar_base_anatel
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core.anatel import carregar_base_anatel
+from core.saida import ler_termos_txt
 from crawler_playwright_ml import rodar_playwright_mercadolivre
-from utils import ler_termos_txt
 
 
 def construir_parser() -> argparse.ArgumentParser:

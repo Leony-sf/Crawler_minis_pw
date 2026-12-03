@@ -2,13 +2,15 @@
 from __future__ import annotations
 import argparse
 import asyncio
+import sys
 from pathlib import Path
+
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from base_anatel import carregar_base_anatel
 from crawler_playwright_americanas import ConfigAmericanas, executar_crawler_americanas
 from utils_americanas import criar_pastas_saida
-try:
-    from base_anatel import carregar_base_anatel
-except ImportError:
-    carregar_base_anatel = lambda x: None
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Crawler Americanas.com Padronizado.")

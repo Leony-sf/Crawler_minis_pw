@@ -4,21 +4,21 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from playwright.sync_api import BrowserContext, Page, sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
-from base_anatel import BaseAnatel, analisar_situacao_anatel
-from classificacao_ml import analisar_dimensoes_produto, classificar_produto
+from core.anatel import BaseAnatel, analisar_situacao_anatel
+from core.chrome import conectar_chrome_existente
+from core.logs import log, secao
+from core.mini_celular import analisar_dimensoes_produto, classificar_produto
+from core.relatorio import (
+    linha_produto,
+    log_auditoria_dimensoes,
+    salvar_print,
+)
+from core.saida import criar_pastas_saida, salvar_parquet_incremental
 from extracao_temu import extrair_produto_temu, fechar_modais_iniciais
 
-from crawler_playwright_ml import (
-    _conectar_chrome_existente, 
-    _linha_produto, 
-    _log_auditoria_dimensoes, 
-    _log_auditoria_anatel, 
-    _log_auditoria_classificacao, 
-    _salvar_print
-)
-from utils import log, criar_pastas_saida, salvar_parquet_incremental, secao
+PASTA_SITE = Path(__file__).resolve().parent
 
 
 def _aplicar_camuflagem(page: Page) -> None:
@@ -140,11 +140,11 @@ def rodar_playwright_temu(query: str, limite: int = 0, base_anatel: BaseAnatel |
     nome_pasta = datetime.now().strftime("Saidas_temu_%d-%m_%H-%M")
     
     # Passa esse nome para a função de criar pastas
-    pasta_saida = criar_pastas_saida(base=nome_pasta)
+    pasta_saida = criar_pastas_saida(PASTA_SITE, nome_pasta)
     produtos = []
     
     with sync_playwright() as p:
-        contexto = _conectar_chrome_existente(p, porta=porta_chrome)
+        contexto = conectar_chrome_existente(p, porta=porta_chrome)
         pagina_busca = contexto.new_page()
         
         _aplicar_camuflagem(pagina_busca)
@@ -198,7 +198,7 @@ def rodar_playwright_temu(query: str, limite: int = 0, base_anatel: BaseAnatel |
                 momento = datetime.now().astimezone()
 
                 analise_dimensional = analisar_dimensoes_produto(dados)
-                _log_auditoria_dimensoes(analise_dimensional)
+                log_auditoria_dimensoes(analise_dimensional)
 
                 anatel = analisar_situacao_anatel(
                     codigo=dados.get("codigo_anatel_principal", ""),
@@ -211,10 +211,10 @@ def rodar_playwright_temu(query: str, limite: int = 0, base_anatel: BaseAnatel |
                 classificacao = classificar_produto(dados, analise_dimensional, anatel)
                 classificacao.update(analise_dimensional)
 
-                linha = _linha_produto(dados, classificacao, anatel, pasta_saida, query, momento)
+                linha = linha_produto(dados, classificacao, anatel, pasta_saida, query, momento)
                 
                 if linha["classificacao"] != "DESCARTADO":
-                    linha["print_path"] = _salvar_print(pagina_produto, pasta_saida, linha)
+                    linha["print_path"] = salvar_print(pagina_produto, pasta_saida, linha)
                     produtos.append(linha)
                     salvar_parquet_incremental(pasta_saida, produtos, [])
                     

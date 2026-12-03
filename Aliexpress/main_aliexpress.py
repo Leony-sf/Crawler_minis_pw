@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import argparse
 import sys
-import os
+from pathlib import Path
 
-# Aponta para a pasta do Mercado Livre para reaproveitar as lógicas
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'ML_crawler')))
+# Permite importar o pacote core/ da raiz do projeto.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from base_anatel import carregar_base_anatel
+from core.anatel import carregar_base_anatel
 from crawler_playwright_aliexpress import executar_sync
 from utils_aliexpress import ler_buscas
 
